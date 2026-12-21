@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arch Browser — Minimal, Fast Native Browser</title>
+  <meta name="description" content="Arch Browser is a minimal, fast native browser with collapsible favicon rail, built-in ad/tracker/malware blockers, themes, extensions, and docked DevTools.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%236366f1'/%3E%3Cpath d='M64 22L28 104H46.5L64 62.5L81.5 104H100L64 22Z' fill='%23fff'/%3E%3Crect x='50' y='76' width='28' height='11' rx='5.5' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #161922;
+      --surface-2: #1c202c;
+      --hover: #212635;
+      --border: #232836;
+      --text: #edf0f7;
+      --muted: #848ca3;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --success: #10b981;
+      --radius: 12px;
+    }
+    body.light {
+      --bg: #f4f5f8;
+      --surface: #ffffff;
+      --surface-2: #eef0f5;
+      --hover: #e5e8f0;
+      --border: #dcdfe8;
+      --text: #16181f;
+      --muted: #646c80;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* NAV */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon svg { width: 17px; height: 17px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; font-family: inherit;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.pri:hover { filter: brightness(1.08); }
+    .icon-btn { width: 36px; height: 36px; padding: 0; }
+
+    /* HERO */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .pill-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--accent-soft); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 18px;
+    }
+    body.light .pill-tag { color: var(--accent); }
+    .hero h1 {
+      margin: 0 auto 14px; max-width: 680px;
+      font-size: clamp(34px, 5vw, 52px); font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1.1;
+    }
+    .hero p {
+      margin: 0 auto 28px; max-width: 560px; color: var(--muted); font-size: 16px;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cta-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* LIVE BROWSER PREVIEW MOCKUP */
+    .preview-wrap {
+      margin: 44px auto 0; max-width: 920px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      text-align: left;
+    }
+    .win-bar {
+      height: 36px; background: var(--bg); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+      font-size: 12px; color: var(--muted);
+    }
+    .win-dots { display: flex; gap: 7px; }
+    .win-dots span { width: 10px; height: 10px; border-radius: 99px; background: var(--border); }
+    .win-body { display: grid; grid-template-columns: 220px 1fr; min-height: 340px; }
+    .mock-sb {
+      background: var(--bg); border-right: 1px solid var(--border);
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .mock-url {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mock-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mock-tile {
+      height: 32px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px;
+    }
+    .mock-tab {
+      padding: 7px 9px; border-radius: 8px; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .mock-tab.active {
+      background: var(--surface-2); color: var(--text); font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .mock-view {
+      padding: 36px 28px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    .mock-clock { font-size: 42px; font-weight: 700; letter-spacing: -1.5px; margin: 8px 0 4px; }
+    .mock-search {
+      width: 100%; max-width: 380px; margin-top: 16px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 14px; font-size: 13px; color: var(--muted); text-align: left;
+    }
+
+    /* FEATURES */
+    section { padding: 56px 0; }
+    .sec-head { text-align: center; margin-bottom: 32px; }
+    .sec-head h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    .sec-head p { margin: 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card h3 { margin: 0 0 6px; font-size: 15.5px; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    /* DOWNLOADS */
+    .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .dl-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .dl-card.rec { border-color: var(--accent); }
+    .dl-top { display: flex; justify-content: space-between; align-items: center; }
+    .dl-badge {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+      background: var(--accent-soft); color: #a5b4fc;
+    }
+    body.light .dl-badge { color: var(--accent); }
+    pre.cmd {
+      margin: 0; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-family: Consolas, monospace;
+      font-size: 12px; overflow-x: auto; color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0;
+      color: var(--muted); font-size: 13px; text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .win-body { grid-template-columns: 1fr; }
+      .mock-sb { display: none; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L4.5 20H8.3L12 11.4L15.7 20H19.5L12 3Z" fill="currentColor"/><rect x="9.2" y="14.5" width="5.6" height="2.2" rx="1.1" fill="currentColor"/></svg>
+        </span>
+        <span>Arch Browser</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/MooniiCodes/ArchExtensions" target="_blank" rel="noopener">Extensions</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn icon-btn" title="Toggle Theme" onclick="document.body.classList.toggle('light')">◐</button>
+        <a class="btn pri" href="#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-tag">Minimal · Fast · Native Web Engine</div>
+      <h1>A calmer, faster browser built for focus.</h1>
+      <p>Arch Browser pairs a distraction-free collapsible sidebar and favicon rail with built-in ad, tracker &amp; malware blocking, custom themes, extensions, and docked DevTools.</p>
+      <div class="cta-row">
+        <a id="primary-dl" class="btn pri" href="#download">Download Arch Browser</a>
+        <a class="btn" href="#features">Explore Features</a>
+      </div>
+      <div id="os-hint" class="cta-sub">Available for Windows 10/11 &amp; Linux (x86_64 AppImage)</div>
+
+      <div class="preview-wrap">
+        <div class="win-bar">
+          <div class="win-dots"><span></span><span></span><span></span></div>
+          <span>Arch Browser</span>
+          <span>v0.2.0</span>
+        </div>
+        <div class="win-body">
+          <aside class="mock-sb">
+            <div class="mock-url"><span>arch://newtab</span><span style="color:var(--success)">●</span></div>
+            <div class="mock-tiles">
+              <div class="mock-tile">G</div>
+              <div class="mock-tile">Y</div>
+              <div class="mock-tile">S</div>
+            </div>
+            <div class="mock-tab active" onclick="setMock(this, 'arch://newtab', '14:12')">New Tab</div>
+            <div class="mock-tab" onclick="setMock(this, 'arch://store', 'Store')">Extension Store</div>
+            <div class="mock-tab" onclick="setMock(this, 'snap://snap.search', 'Snap!')">Snap! Search</div>
+          </aside>
+          <div class="mock-view">
+            <div style="width:32px;height:32px;color:var(--accent);">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L4.5 20H8.3L12 11.4L15.7 20H19.5L12 3Z" fill="currentColor"/><rect x="9.2" y="14.5" width="5.6" height="2.2" rx="1.1" fill="currentColor"/></svg>
+            </div>
+            <div class="mock-clock" id="mock-title">14:12</div>
+            <div style="font-size:12.5px;color:var(--muted);" id="mock-sub">arch://newtab · Ad, Tracker &amp; Malware Shield Active</div>
+            <div class="mock-search">Search the web, type a URL, or press Ctrl+K...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>Everything you need, nothing in the way.</h2>
+        <p>Designed to stay minimal while giving you full control.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Switchable Minimal UI</h3>
+          <p>Toggle between the Arc-style Sidebar, 52px Collapsed Favicon Rail, Compact Top Bar, or frameless Zen mode.</p>
+        </div>
+        <div class="card">
+          <h3>Built-in Privacy Shield</h3>
+          <p>Separate Ad Blocker, Tracker Blocker, and Malware Site Blocker with per-site whitelisting and live counters.</p>
+        </div>
+        <div class="card">
+          <h3>Extension &amp; Theme Store</h3>
+          <p>Browse and auto-update JS/CSS extensions and themes directly from GitHub inside <code>arch://store</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Docked Arch DevTools</h3>
+          <p>Inspect and live-edit DOM elements, styles, console REPL, network requests, storage, and performance with F12.</p>
+        </div>
+        <div class="card">
+          <h3>Passwords &amp; Permissions</h3>
+          <p>Built-in Password Manager (<code>arch://passwords</code>) and per-origin Camera, Mic, Location, and Clipboard controls.</p>
+        </div>
+        <div class="card">
+          <h3>Snap! &amp; Custom Themes</h3>
+          <p>Native <code>snap://</code> protocol support, 6+ theme presets, custom accent colors, fonts, and custom Chrome CSS.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="sec-head">
+        <h2>Download Arch Browser</h2>
+        <p>Pick your platform below. Both packages include the guided first-run setup.</p>
+      </div>
+      <div class="dl-grid">
+        <div class="dl-card" id="card-win">
+          <div class="dl-top">
+            <h3 style="margin:0;">Windows (10 / 11)</h3>
+            <span class="dl-badge" id="badge-win">Setup.exe</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13.5px;">Includes Arch Browser Setup GUI with Install, Update, and Uninstall support. No terminal window.</p>
+          <a id="dl-win" class="btn pri" href="https://github.com/MooniiCodes/Arch/releases/latest/download/ArchBrowser-Setup.exe">Download ArchBrowser-Setup.exe</a>
+        </div>
+        <div class="dl-card" id="card-linux">
+          <div class="dl-top">
+            <h3 style="margin:0;">Linux (x86_64)</h3>
+            <span class="dl-badge" id="badge-linux">AppImage</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13.5px;">Portable AppImage with WebKitGTK 4.1 libraries bundled. Make executable and run:</p>
+          <pre class="cmd">chmod +x ArchBrowser-x86_64.AppImage
+./ArchBrowser-x86_64.AppImage</pre>
+          <a id="dl-linux" class="btn" href="https://github.com/MooniiCodes/Arch/releases/latest/download/ArchBrowser-x86_64.AppImage">Download ArchBrowser-x86_64.AppImage</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Arch Browser · Minimal native web browser · <a href="https://github.com/MooniiCodes/Arch" style="color:var(--accent);">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    // Change this to your GitHub "owner/repo" if your repository name differs:
+    const GITHUB_REPO = 'MooniiCodes/Arch';
+
+    const winUrl = `https://github.com/${GITHUB_REPO}/releases/latest/download/ArchBrowser-Setup.exe`;
+    const linUrl = `https://github.com/${GITHUB_REPO}/releases/latest/download/ArchBrowser-x86_64.AppImage`;
+    document.getElementById('dl-win').href = winUrl;
+    document.getElementById('dl-linux').href = linUrl;
+
+    const ua = navigator.userAgent.toLowerCase();
+    const isLinux = ua.includes('linux') && !ua.includes('android');
+    const primary = document.getElementById('primary-dl');
+    if (isLinux) {
+      primary.textContent = 'Download for Linux (.AppImage)';
+      primary.href = linUrl;
+      document.getElementById('card-linux').classList.add('rec');
+      document.getElementById('dl-linux').classList.add('pri');
+      document.getElementById('dl-win').classList.remove('pri');
+      document.getElementById('badge-linux').textContent = 'Recommended';
+    } else {
+      primary.textContent = 'Download for Windows (.exe)';
+      primary.href = winUrl;
+      document.getElementById('card-win').classList.add('rec');
+      document.getElementById('badge-win').textContent = 'Recommended';
+    }
+
+    function setMock(el, url, title) {
+      document.querySelectorAll('.mock-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('mock-title').textContent = title;
+      document.getElementById('mock-sub').textContent = url + ' · Ad, Tracker & Malware Shield Active';
+    }
+  </script>
+</body>
+</html>
