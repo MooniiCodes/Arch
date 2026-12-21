@@ -1,6 +1,6 @@
 # Arch Browser
 
-A lightweight desktop browser written in Rust. Uses WebView2 on Windows and WebKitGTK on Linux, with a minimal UI that stays out of the way.
+A lightweight browser made to be good, fast, and usable.
 
 ## Features
 
@@ -15,7 +15,7 @@ A lightweight desktop browser written in Rust. Uses WebView2 on Windows and WebK
   - `arch://bookmarks` — Bookmarks & pinned sidebar tiles
   - `arch://settings` — Themes, accent colors, fonts, sidebar position, custom Chrome CSS
   - Docked DevTools (`F12`) — DOM tree with live element editing, console + JS REPL, network log, storage, and performance
-- **Snap! support**: resolves `snap://` URLs against a local or remote SNAP/1.0 server (`http://127.0.0.1:8080` by default).
+- **Snap! support**: allows viewing `snap://` URLs and interacting with the Snap! Network.
 
 ## Install
 
