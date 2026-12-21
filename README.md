@@ -36,25 +36,6 @@ To install it to `~/.local/bin` with a desktop entry:
 ./packaging/linux/install.sh
 ```
 
-## Building from source
-
-### Windows
-```powershell
-cargo build --release
-```
-
-To build the Windows installer (`target/ArchBrowser-Setup.exe`):
-```powershell
-cargo build --release --manifest-path packaging\windows\installer\Cargo.toml
-```
-
-### Linux
-Install GTK3 and WebKitGTK 4.1 dev packages first (Ubuntu/Debian example):
-```bash
-sudo apt-get install -y build-essential pkg-config libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev wget
-./packaging/linux/build-appimage.sh
-```
-
 ## Shortcuts
 
 | Key | Action |
